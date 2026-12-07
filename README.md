@@ -48,7 +48,7 @@ grip has two modes that do fundamentally different things:
 
 you give it a hostname, it connects and does a real TLS handshake. not through rustls, not through openssl. it builds the ClientHello byte by byte, sends it over a raw TCP socket, reads the ServerHello response, and parses every field itself. then it computes JA3/JA4/JA4S fingerprints and checks them against a built-in database of known clients.
 
-the one exception: for TLS 1.3, the Certificate message is encrypted under the handshake keys. grip cannot read it from the raw bytes. so it opens a second connection via rustls with webpki-roots to fetch the certificate chain. this is a deliberate fallback, not a shortcut. the handshake bytes you see are the real bytes the client sent. the certificate comes from a verified secondary connection. the fallback is capped at 5 seconds and respects `--no-verify`.
+the one exception: for TLS 1.3, the Certificate message is encrypted under the handshake keys. grip cannot read it from the raw bytes. so it opens a second connection via rustls to fetch the certificate chain. this is a deliberate fallback, not a shortcut. the handshake bytes you see are the real bytes the client sent. the certificate comes from a second connection that does not verify it, because grip is showing you what the server presented rather than vouching for it. the fallback is capped at 5 seconds.
 
 ### pcap mode
 
@@ -141,12 +141,12 @@ for TLS 1.3 where the cert is encrypted in the raw capture:
 grip --cert-chain example.com
 ```
 
-### skip certificate verification
+### inspect an expired certificate
 
-for inspecting certs that fail verification:
+grip shows whatever certificate the server actually presented, so expired and self-signed ones come through without any extra flag:
 
 ```bash
-grip --no-verify expired.badssl.com
+grip expired.badssl.com
 ```
 
 ### raw hex dump
@@ -371,7 +371,7 @@ Same idea but from the ServerHello. what cipher suite did the server pick, what 
 
 ### certificate handling
 
-For TLS 1.2, the Certificate message is plaintext. grip reads it directly from the raw bytes. For TLS 1.3, it is encrypted under the handshake keys. grip cannot read it from the capture, so it falls back to a rustls connection with webpki-roots, capped at a 5 second budget. the raw handshake bytes you see are still the real bytes. the certificate comes from a verified secondary connection.
+For TLS 1.2, the Certificate message is plaintext. grip reads it directly from the raw bytes. For TLS 1.3, it is encrypted under the handshake keys. grip cannot read it from the wire, so it falls back to a rustls connection, capped at a 5 second budget. the raw handshake bytes you see are still the real bytes. the certificate comes from that second connection, unverified, because it is there to be looked at rather than trusted.
 
 ### pcap TCP reassembly
 

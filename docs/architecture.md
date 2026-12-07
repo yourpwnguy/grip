@@ -453,7 +453,7 @@ Explicitly **not** used: Factory, Abstract Factory, Dependency Injection contain
 * **Length validation is security-critical.** Every `u16`/`u24` length is checked against remaining slice before slicing. `record.length <= 16384`, `handshake.length <= 1<<24`, `incl_len <= snaplen`. Violations → `GripError::Parse`, never panic or OOB read.
 * **Bounded allocations.** `max_record_len`, `max_cert_chain_len` (10 certs), `max_pcap_flows` (10k), `max_stream_bytes` (1 MiB) prevent OOM on adversarial inputs. `Vec::with_capacity` capped.
 * **No secret handling.** `ClientHello.random` is public bytes, not a key. No private keys ever loaded. No `zeroize` needed.
-* **Certificate verification.** `--no-verify` is explicit; default verifies expiry and SAN matching via `x509-parser` + `webpki` roots (or `rustls-native-certs`). Document that verification is *best-effort* — we parse certs, not validate full chain to root in v0.1.0 (call out in `--help`).
+* **Certificate verification.** Nothing is verified, on purpose. The rustls fallback is display-only, so it presents whatever cert the server sent, expired and self-signed included. Fingerprints come from the raw bytes and never touch this path.
 * **Input isolation.** Pcap file path is not trusted; `reader.rs` uses `File::open` with no symlink following beyond OS default, no `include_str!` of pcap. Live mode target is DNS-resolved via `ToSocketAddrs` with timeout — no injection into shell.
 * **Fuzzing as security gate.** `cargo fuzz` runs in CI; any panic or ASAN finding blocks merge. Treat `Panic` on malformed pcap as P1 bug.
 * **Supply chain.** `cargo deny` + `cargo audit` in CI; minimize deps (see `Cargo.toml` minimal set). No `openssl` to avoid C vulns.

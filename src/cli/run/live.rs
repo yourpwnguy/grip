@@ -20,13 +20,7 @@ pub fn run_live(cli: &Cli, target_raw: &str, w: &mut dyn Write) -> GripResult<()
     }
 
     let t0 = Instant::now();
-    let probe = crate::net::connect::probe_with_verify(
-        &target,
-        port,
-        cli.sni.as_deref(),
-        cli.timeout,
-        cli.no_verify,
-    )?;
+    let probe = crate::net::connect::probe(&target, port, cli.sni.as_deref(), cli.timeout)?;
     let handshake_ms = t0.elapsed().as_millis();
 
     if verbose {

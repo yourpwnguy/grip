@@ -32,7 +32,6 @@ anstream = "0.6"
 chrono = "0.4"
 hex = "0.4"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
-webpki-roots = "0.26"
 terminal_size = "0.4"
 
 [build-dependencies]

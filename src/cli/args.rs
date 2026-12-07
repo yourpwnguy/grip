@@ -34,10 +34,6 @@ pub struct Cli {
     #[arg(short = 't', long, default_value_t = 10, value_name = "SECS")]
     pub timeout: u64,
 
-    /// Skip certificate verification (currently no verification is enforced; flag kept for compatibility)
-    #[arg(short = 'k', long)]
-    pub no_verify: bool,
-
     // ── Fingerprints ──
     /// Show JA3 fingerprint
     #[arg(short = '3', long)]

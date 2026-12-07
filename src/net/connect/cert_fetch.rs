@@ -13,12 +13,15 @@ use super::dial;
 ///
 /// Returns `None` on any error so the raw probe still succeeds. The raw
 /// bytes remain the source of truth for JA3/JA4; this is display-only.
+///
+/// The handshake is deliberately unverified. We are not trusting this cert,
+/// we are *showing* the one the server presented, and verifying would only
+/// hide the expired and self-signed certs people bought this tool to look at.
 pub fn fetch_via_rustls(
     target: &str,
     port: u16,
     sni: Option<&str>,
     timeout: Duration,
-    insecure: bool,
 ) -> Option<CertificateChain> {
     use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
     use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
@@ -77,24 +80,13 @@ pub fn fetch_via_rustls(
         }
     }
 
-    let config = if insecure {
-        let provider = rustls::crypto::ring::default_provider();
-        ClientConfig::builder_with_provider(provider.into())
-            .with_protocol_versions(rustls::ALL_VERSIONS)
-            .ok()?
-            .dangerous()
-            .with_custom_certificate_verifier(Arc::new(InsecureVerifier))
-            .with_no_client_auth()
-    } else {
-        let mut roots = rustls::RootCertStore::empty();
-        roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-        let provider = rustls::crypto::ring::default_provider();
-        ClientConfig::builder_with_provider(provider.into())
-            .with_protocol_versions(rustls::ALL_VERSIONS)
-            .ok()?
-            .with_root_certificates(roots)
-            .with_no_client_auth()
-    };
+    let provider = rustls::crypto::ring::default_provider();
+    let config = ClientConfig::builder_with_provider(provider.into())
+        .with_protocol_versions(rustls::ALL_VERSIONS)
+        .ok()?
+        .dangerous()
+        .with_custom_certificate_verifier(Arc::new(InsecureVerifier))
+        .with_no_client_auth();
     let mut config = config;
     config.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];
 

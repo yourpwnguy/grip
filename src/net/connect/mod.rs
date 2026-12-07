@@ -44,38 +44,17 @@ pub struct ProbeResult {
 
 /// Probe `target:port` with the default `ClientHello`.
 ///
-/// See [`probe_with_verify`] for the `insecure` variant.
-///
 /// # Errors
 ///
-/// Returns [`GripError::Network`] if DNS resolution or TCP connection
-/// fails, or if no `ServerHello` is received. Returns [`GripError::Io`]
-/// if setting socket timeouts fails.
+/// Returns [`GripError::Network`] if DNS resolution, TCP connection, or the
+/// TLS handshake fails. Returns [`GripError::Io`] if socket operations fail.
+/// Returns [`GripError::Other`] if the internally crafted `ClientHello`
+/// cannot be re-parsed.
 pub fn probe(
-    target: &str,
-    port: u16,
-    sni: Option<&str>,
-    timeout_s: u64,
-) -> GripResult<ProbeResult> {
-    probe_with_verify(target, port, sni, timeout_s, false)
-}
-
-/// Probe with explicit certificate verification.
-///
-/// `insecure` disables cert verification in the `rustls` fallback.
-///
-/// # Errors
-///
-/// Returns [`GripError::Network`] if DNS resolution, TCP connection,
-/// or the TLS handshake fails. Returns [`GripError::Io`] if socket
-/// operations fail. Returns [`GripError::Other`] if the internally
-/// crafted `ClientHello` cannot be re-parsed.
-pub fn probe_with_verify(
     target: &str,
     port: u16,
     sni_override: Option<&str>,
     timeout_s: u64,
-    insecure: bool,
 ) -> GripResult<ProbeResult> {
     let timeout = Duration::from_secs(timeout_s);
     let sni = sni_override.map(str::to_string).or_else(|| {
@@ -123,9 +102,7 @@ pub fn probe_with_verify(
     let mut cert_chain = raw.cert_chain;
     if cert_chain.is_none() {
         let budget = timeout.min(Duration::from_secs(5));
-        if let Some(chain) =
-            cert_fetch::fetch_via_rustls(target, port, sni.as_deref(), budget, insecure)
-        {
+        if let Some(chain) = cert_fetch::fetch_via_rustls(target, port, sni.as_deref(), budget) {
             cert_chain = Some(chain);
         }
     }

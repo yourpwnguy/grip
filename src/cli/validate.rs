@@ -88,7 +88,6 @@ mod tests {
             port: 443,
             sni: None,
             timeout: 10,
-            no_verify: false,
             ja3: false,
             ja4: false,
             ja4s: false,
