@@ -80,10 +80,11 @@ pub fn fetch_via_rustls(
         }
     }
 
-    let provider = rustls::crypto::ring::default_provider();
-    let config = ClientConfig::builder_with_provider(provider.into())
-        .with_protocol_versions(rustls::ALL_VERSIONS)
-        .ok()?
+    // `builder()` picks the provider from the enabled crate features, which is
+    // ring here. Spelling it out via `crypto::ring::default_provider()` is
+    // deprecated as of 0.23.48 for lacking post-quantum groups, which is
+    // irrelevant for a handshake we do not trust anyway.
+    let config = ClientConfig::builder()
         .dangerous()
         .with_custom_certificate_verifier(Arc::new(InsecureVerifier))
         .with_no_client_auth();
