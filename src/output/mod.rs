@@ -1,7 +1,7 @@
 //! The presentation layer: DTOs plus renderers.
 //!
-//! The only place that knows about `anstream`, `serde_json`, or terminal
-//! layout. Core never imports this.
+//! The only place that knows about `serde_json` or terminal layout.
+//! Core never imports this.
 
 pub mod hex;
 pub mod human;
