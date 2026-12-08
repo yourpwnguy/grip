@@ -51,7 +51,8 @@ fn main() {
                         !ja4_entries.iter().any(|(k, _)| k == ja4),
                         "duplicate JA4 in fingerprints.csv: {ja4}"
                     );
-                    ja4_entries.push((ja4.to_string(), client.clone()));
+                    // Last use of `client` in this iteration, so move it.
+                    ja4_entries.push((ja4.to_string(), client));
                 }
             }
         }
